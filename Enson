@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ata Sanayi Borç Sistemi</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f4f6f9;
+  padding: 20px;
+}
+
+.box {
+  background: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+input, button, textarea {
+  padding: 10px;
+  font-size: 16px;
+  margin-top: 5px;
+  width: 100%;
+}
+
+button {
+  background: #2d6cdf;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+.result {
+  margin-top: 10px;
+  padding: 10px;
+  background: #eef;
+  border-radius: 5px;
+}
+
+.big {
+  font-size: 22px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Ata Sanayi Borç Sistemi</h2>
+
+<div class="box">
+<h3>Borç Yükle (1 kere)</h3>
+<textarea id="borcListesi" placeholder="24-56 1450&#10;31-11 890"></textarea>
+<button onclick="kaydet()">Borçları Kaydet</button>
+<button onclick="temizle()">Tümünü Sil</button>
+</div>
+
+<div class="box">
+<h3>Sorgula</h3>
+<input id="arama" placeholder="24-56">
+<button onclick="ara()">Bul</button>
+
+<div id="sonuc" class="result"></div>
+</div>
+
+<script>
+
+// SABİT ÜYE LİSTESİ
+const uyeler = {
+  "24-56": { kiraci: "Ahmet Oto", malik: "Mehmet Yılmaz" },
+  "31-11": { kiraci: "Kaya Motor", malik: "Hasan Demir" },
+  "32-07": { kiraci: "Yıldız Kaporta", malik: "Ali Çelik" }
+};
+
+// BORÇ KAYDET
+function kaydet() {
+  let veri = document.getElementById("borcListesi").value;
+  let satirlar = veri.split("\n");
+
+  let borclar = {};
+
+  satirlar.forEach(s => {
+    let parca = s.trim().split(/[\s|]+/);
+    if (parca.length >= 2) {
+      borclar[parca[0]] = parca[1];
+    }
+  });
+
+  localStorage.setItem("borclar", JSON.stringify(borclar));
+  alert("Kaydedildi");
+}
+
+// TEMİZLE
+function temizle() {
+  localStorage.removeItem("borclar");
+  alert("Silindi");
+}
+
+// ARA
+function ara() {
+  let kod = document.getElementById("arama").value.trim();
+  let borclar = JSON.parse(localStorage.getItem("borclar") || "{}");
+
+  let uye = uyeler[kod];
+
+  if (!uye) {
+    document.getElementById("sonuc").innerHTML = "Kayıt bulunamadı";
+    return;
+  }
+
+  let borc = borclar[kod] || "0";
+
+  document.getElementById("sonuc").innerHTML = `
+    <div class="big">Kod: ${kod}</div>
+    Kiracı: ${uye.kiraci}<br>
+    Mülk Sahibi: ${uye.malik}<br>
+    Borç: <b>${borc} TL</b>
+  `;
+}
+
+</script>
+
+</body>
+</html>
